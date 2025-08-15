@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>黃千姬同學分享會</title>
+    <!-- 引入 Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入 Inter 字體 -->
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* 動態漸層背景動畫 */
+        @keyframes gradient-animation {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .animated-background {
+            background: linear-gradient(-45deg, #1e3a8a, #4f46e5, #8b5cf6, #c084fc);
+            background-size: 400% 400%;
+            animation: gradient-animation 15s ease infinite;
+            height: 100%;
+            width: 100%;
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: -1;
+            opacity: 0.8;
+        }
+
+        .carousel-container {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+        }
+        
+        .carousel-image {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0;
+            transform: scale(1.05);
+            transition: opacity 1s ease-in-out, transform 1s ease-in-out;
+            border-radius: 0.75rem; /* rounded-xl */
+        }
+        
+        .carousel-image.active {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        /* 增強按鈕的懸停動畫 */
+        .cta-button:hover {
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        /* 卡片發光效果 */
+        .glow-card {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .glow-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.1) 0%, transparent 70%);
+            transform: rotate(0deg);
+            transition: transform 0.5s ease-out;
+        }
+
+        .glow-card:hover::before {
+            transform: rotate(360deg);
+        }
+
+        /* 覆蓋層樣式 */
+        .initial-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.8);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            cursor: pointer;
+            transition: opacity 0.5s ease-in-out;
+        }
+
+        .initial-overlay.fade-out {
+            opacity: 0;
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- 點擊進入覆蓋層 -->
+    <div id="initial-overlay" class="initial-overlay">
+        <div class="text-white text-3xl md:text-5xl font-bold tracking-wider animate-pulse">
+            點擊進入
+        </div>
+    </div>
+
+    <!-- 動態背景 -->
+    <div class="animated-background"></div>
+
+    <!-- 背景音樂播放器 -->
+    <audio id="bg-music" src="audio/faithfully.mp3" loop preload="auto"></audio>
+    
+    <!-- 靜音/取消靜音按鈕 -->
+    <button id="mute-btn" class="fixed bottom-4 right-4 z-50 bg-indigo-600 text-white p-3 rounded-full shadow-lg transition-transform duration-300 transform hover:scale-110">
+        <!-- 喇叭圖示 - 預設顯示靜音 -->
+        <svg id="speaker-icon-muted" xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5.525 10.749h13m-6.475-4a.5.5 0 01.5-.5h.5a.5.5 0 01.5.5V18a.5.5 0 01-.5.5h-.5a.5.5 0 01-.5-.5V7.249z" />
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.525 10.749c.928 0 1.675 1.55 1.675 3.425a3.425 3.425 0 01-1.675 3.425m-3.925-6.85a3.425 3.425 0 013.425 3.425m-3.425 3.425v-6.85m0 6.85c-.928 0-1.675-1.55-1.675-3.425a3.425 3.425 0 011.675-3.425" />
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 2L6 8h4v10h4V8h4l-6-6z" />
+        </svg>
+        <!-- 播放圖示 - 點擊後切換顯示 -->
+        <svg id="speaker-icon-unmuted" xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.525 10.749c.928 0 1.675 1.55 1.675 3.425a3.425 3.425 0 01-1.675 3.425m-3.925-6.85a3.425 3.425 0 013.425 3.425m-3.425 3.425v-6.85m0 6.85c-.928 0-1.675-1.55-1.675-3.425a3.425 3.425 0 011.675-3.425" />
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 2L6 8h4v10h4V8h4l-6-6z" />
+        </svg>
+    </button>
+    
+    <!-- Header Section -->
+    <header class="bg-white/10 backdrop-blur-md text-white py-6 shadow-lg relative z-10">
+        <div class="container mx-auto px-6 text-center">
+            <h1 class="text-4xl md:text-5xl font-bold tracking-tight mb-2 drop-shadow-lg">
+                台灣之光：黃千姬同學分享會
+            </h1>
+            <p class="text-xl md:text-2xl font-light opacity-90 drop-shadow-md">
+                聆聽一個關於勇氣、愛與奉獻的真實故事
+            </p>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container mx-auto px-6 py-12 relative z-10">
+        <!-- Hero Section with Photo Carousel -->
+        <section class="flex flex-col md:flex-row items-center justify-between bg-white/90 backdrop-blur-lg rounded-3xl shadow-2xl p-8 mb-12 transform hover:scale-[1.01] transition-transform duration-300">
+            <div class="md:w-1/2 md:pr-8 mb-6 md:mb-0">
+                <h2 class="text-3xl font-bold text-indigo-800 mb-4 leading-tight">
+                    從逆境求生到健康倡議
+                </h2>
+                <p class="text-lg text-gray-700 mb-4">
+                    一位台灣女性如何在異鄉戰勝病魔，並將痛苦化為力量，為無數亞裔女性帶來希望。
+                </p>
+                <p class="text-lg text-gray-700 mb-6">
+                    這不僅是個個人的成功故事，更是台灣精神在國際舞台上的閃耀光芒。
+                </p>
+                <!-- 報名連結已更新 -->
+                <a href="https://docs.google.com/forms/d/e/1FAIpQLSeou22JkJ2s6Gknog4Qw9OeygxYqMk_mqFDuDlvRSG693VkTQ/viewform?usp=header" class="cta-button bg-orange-500 hover:bg-orange-600 text-white font-bold py-3 px-6 rounded-full shadow-lg transition-all duration-300">
+                    立即報名參加
+                </a>
+            </div>
+            <div class="md:w-1/2 h-80 md:h-96">
+                <!-- 照片輪播區塊 -->
+                <div class="carousel-container rounded-2xl shadow-xl">
+                    <!-- 圖片路徑已更新為 images/hero_1.jpg, images/hero_2.jpg, images/hero_3.jpg -->
+                    <img src="images/hero_1.jpg" alt="活動照片1" class="carousel-image active">
+                    <img src="images/hero_2.jpg" alt="活動照片2" class="carousel-image">
+                    <img src="images/hero_3.jpg" alt="活動照片3" class="carousel-image">
+                </div>
+            </div>
+        </section>
+
+        <!-- About Ms. Huang Section -->
+        <section class="bg-white/90 backdrop-blur-lg rounded-3xl shadow-2xl p-8 mb-12">
+            <!-- 移除講者大頭照，只保留標題 -->
+            <div class="flex items-center mb-6">
+                <h3 class="text-2xl font-bold text-indigo-800">關於黃千姬同學</h3>
+            </div>
+            <div class="prose max-w-none text-gray-700">
+                <h4 class="text-xl font-semibold text-gray-800 mt-6 mb-2">事蹟重點</h4>
+                <p>黃千姬同學出生於台灣，畢業於台灣大學外文系，1989年赴美攻讀大眾傳播碩士，並在美國成家。在40歲罹患乳癌後，她深刻體會到許多亞裔女性因語言、文化障礙，常因羞於啟齒或害怕歧視而延誤病情，缺乏醫療支持與社區資源。</p>
+                <h4 class="text-xl font-semibold text-gray-800 mt-6 mb-2">代表性成果</h4>
+                <p>黃千姬同學在抗癌成功後，致力於亞裔女性健康推廣。她於2010年創立**「亞裔乳癌救治計畫」**（Asian Breast Cancer Project, ABC），並在2012年擴展成立**「亞裔女性健康組織」**（Asian Women for Health, AWFH），旨在透過教育、倡導與支持來提升社區健康意識。</p>
+                <p>在她的領導下，組織由最初的一名兼職員工，發展成擁有七名全職員工的成熟機構。她推動了多項創新方案，包括**「亞裔美國人心理健康論壇」**、**「社區健康影響力計劃」**以及**「公平的健康和教育計劃」**。這些努力不僅幫助亞裔女性打破文化和語言障礙，更主導多項心理及健康教育論壇，為亞洲社區帶來前所未有的對話空間，促進更廣泛的倡議與永續影響。</p>
+                <p>特別值得一提的是，她推動**診間志工培訓**，讓具備相同語言和文化背景的志工成為專業助手，成功建立了亞裔女性的信任感，有效縮小了亞裔社區與醫療系統之間的差距。</p>
+                <h4 class="text-xl font-semibold text-gray-800 mt-6 mb-2">Elisabeth Norgall 獎</h4>
+                <p>此獎項自1978年設立，旨在表揚全球女性在權益及福祉上的傑出貢獻。黃千姬同學的獲獎，不僅代表她的行動**改善了亞裔女性的醫療照護**，也樹立了**台灣女性在國際女性權益舞台上的傑出典範**，她的成就備受國際與同鄉的認同。</p>
+            </div>
+        </section>
+
+        <!-- Event Details Section -->
+        <section id="registration" class="bg-white/90 backdrop-blur-lg rounded-3xl shadow-2xl p-8 mb-12 text-center">
+            <h3 class="text-2xl font-bold text-indigo-800 mb-6">活動資訊</h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 text-gray-700">
+                <!-- 日期卡片 -->
+                <div class="glow-card bg-white/60 p-6 rounded-2xl shadow-lg hover:bg-white/90 transition-all duration-300 transform hover:scale-105">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 text-indigo-600 mb-2 mx-auto" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                    </svg>
+                    <p class="text-xl font-semibold">日期</p>
+                    <p class="text-lg">2025年10月15日 (週三)</p>
+                </div>
+                <!-- 時間卡片 -->
+                <div class="glow-card bg-white/60 p-6 rounded-2xl shadow-lg hover:bg-white/90 transition-all duration-300 transform hover:scale-105">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 text-indigo-600 mb-2 mx-auto" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                    <p class="text-xl font-semibold">時間</p>
+                    <p class="text-lg">下午5:30</p>
+                </div>
+                <!-- 地點卡片 -->
+                <div class="glow-card bg-white/60 p-6 rounded-2xl shadow-lg hover:bg-white/90 transition-all duration-300 transform hover:scale-105">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 text-indigo-600 mb-2 mx-auto" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                    </svg>
+                    <p class="text-xl font-semibold">地點</p>
+                    <p class="text-lg">欒樹下書房</p>
+                    <div class="flex flex-row space-x-4 mt-2 justify-center">
+                        <!-- 在新分頁開啟 Google 地圖連結 -->
+                        <a href="https://maps.app.goo.gl/S3ekzMCPhi4FxTQQ8" target="_blank" rel="noopener noreferrer" class="text-sm text-indigo-600 hover:text-indigo-800 underline transition-colors duration-200">Google地圖</a>
+                        <!-- 在新分頁開啟 Facebook 專頁連結 -->
+                        <a href="https://www.facebook.com/editorsbookscafe/?locale=zh_TW" target="_blank" rel="noopener noreferrer" class="text-sm text-indigo-600 hover:text-indigo-800 underline transition-colors duration-200">Facebook專頁</a>
+                    </div>
+                </div>
+            </div>
+            <!-- 報名連結已更新 -->
+            <a href="https://docs.google.com/forms/d/e/1FAIpQLSeou22JkJ2s6Gknog4Qw9OeygxYqMk_mqFDuDlvRSG693VkTQ/viewform?usp=header" class="cta-button mt-8 inline-block bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-4 px-10 rounded-full shadow-xl transition-all duration-300">
+                點此報名參加
+            </a>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-gray-300 py-6 relative z-10">
+        <div class="container mx-auto px-6 text-center">
+            <p class="text-sm">光仁11屆同梯讀書會製作</p>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const images = document.querySelectorAll('.carousel-image');
+            let currentImageIndex = 0;
+
+            function changeImage() {
+                images.forEach(img => img.classList.remove('active'));
+                currentImageIndex = (currentImageIndex + 1) % images.length;
+                images[currentImageIndex].classList.add('active');
+            }
+            setInterval(changeImage, 3000);
+            
+            const music = document.getElementById('bg-music');
+            const muteBtn = document.getElementById('mute-btn');
+            const speakerMutedIcon = document.getElementById('speaker-icon-muted');
+            const speakerUnmutedIcon = document.getElementById('speaker-icon-unmuted');
+            const overlay = document.getElementById('initial-overlay');
+
+            // Handle initial overlay click
+            overlay.addEventListener('click', () => {
+                // Fade out the overlay
+                overlay.classList.add('fade-out');
+                
+                // Try to play music
+                music.play().then(() => {
+                    speakerMutedIcon.classList.add('hidden');
+                    speakerUnmutedIcon.classList.remove('hidden');
+                }).catch(error => {
+                    console.log('音樂播放失敗:', error);
+                    music.muted = true;
+                    speakerMutedIcon.classList.remove('hidden');
+                    speakerUnmutedIcon.classList.add('hidden');
+                });
+            }, { once: true });
+
+            // Handle overlay transition end to remove it from the DOM
+            overlay.addEventListener('transitionend', (e) => {
+                if (e.propertyName === 'opacity' && overlay.classList.contains('fade-out')) {
+                    // This ensures the overlay no longer blocks clicks
+                    overlay.style.display = 'none';
+                }
+            });
+
+            // Handle mute button click
+            muteBtn.addEventListener('click', () => {
+                if (music.muted) {
+                    music.muted = false;
+                    speakerMutedIcon.classList.add('hidden');
+                    speakerUnmutedIcon.classList.remove('hidden');
+                    if (music.paused) {
+                        music.play().catch(error => {
+                            console.log('音樂播放失敗:', error);
+                        });
+                    }
+                } else {
+                    music.muted = true;
+                    speakerMutedIcon.classList.remove('hidden');
+                    speakerUnmutedIcon.classList.add('hidden');
+                }
+            });
+        });
+    </script>
+</body>
+</html>
